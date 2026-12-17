@@ -142,15 +142,15 @@ export function OrgMap({ teams, focusId, onFocus, onOpenPerson, onOpenVacancy }:
               strokeDasharray={kind === 'vacant' ? '3 3' : undefined}
               className="transition-[stroke-width] hover:stroke-[2.5]"
             />
-            {kind === 'person' && r > 11 && r <= 60 && (
+            {kind === 'person' && r > 11 && r <= 90 && (
               <text x={cx} y={cy + Math.min(r * 0.35, 6)} textAnchor="middle" fontSize={Math.min(r * 0.75, 18)} fontWeight={600} fill={STROKES[department]} pointerEvents="none">
                 {initials(name)}
               </text>
             )}
-            {kind === 'vacant' && r > 9 && r <= 60 && (
+            {kind === 'vacant' && r > 9 && r <= 90 && (
               <Plus x={cx - Math.min(r * 0.5, 10)} y={cy - Math.min(r * 0.5, 10)} width={Math.min(r, 20)} height={Math.min(r, 20)} color={STROKES[department]} pointerEvents="none" />
             )}
-            {isLeaf && r > 60 && (
+            {isLeaf && r > 90 && (
               <g pointerEvents="none" textAnchor="middle">
                 {kind === 'person'
                   ? <circle cx={cx} cy={cy - 22} r={22} fill="var(--color-surface)" />
