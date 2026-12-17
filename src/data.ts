@@ -1,10 +1,19 @@
 export interface Person { id: string; name: string; title: string; location: string; email: string; skills: string[] }
 export interface Role { id: string; name: string; personId: string | null; share: number; skills: string[] }
 export interface Team { id: string; name: string; department: string; description: string; leadId: string; roles: Role[] }
-export interface ChangeRequest {
-  id: string; teamId: string; roleId: string; personId: string; startDate: string
-  author: string; status: 'pending' | 'approved' | 'rejected'; comment?: string
-}
+export type RequestStatus = 'pending' | 'approved' | 'rejected' | 'withdrawn'
+interface RequestBase { id: string; teamId: string; authorId: string; status: RequestStatus; comment?: string }
+export type ChangeRequest =
+  | (RequestBase & { kind: 'assign'; roleId: string; personId: string; startDate: string })
+  | (RequestBase & { kind: 'add-role'; roleName: string; share: number; skills: string[] })
+type Generated = 'id' | 'authorId' | 'status' | 'comment'
+export type NewRequest = Omit<Extract<ChangeRequest, { kind: 'assign' }>, Generated> | Omit<Extract<ChangeRequest, { kind: 'add-role' }>, Generated>
+
+export const USERS = [
+  { personId: 'p1', role: 'manager', label: 'Manager' },
+  { personId: 'p2', role: 'hr', label: 'HR' },
+] as const
+export type User = (typeof USERS)[number]
 
 export const DEPARTMENTS = ['Product', 'Technology', 'Operations'] as const
 
@@ -21,6 +30,8 @@ export const PEOPLE: Person[] = [
   { id: 'p10', name: 'Maksym Rudenko', title: 'Product Designer', location: 'Kyiv', email: 'maksym@teamconnect.app', skills: ['Figma', 'Prototyping'] },
   { id: 'p11', name: 'Kateryna Moroz', title: 'Frontend Engineer', location: 'Remote', email: 'kateryna@teamconnect.app', skills: ['React', 'Storybook'] },
   { id: 'p12', name: 'Viktor Oliinyk', title: 'DevOps Engineer', location: 'Kharkiv', email: 'viktor@teamconnect.app', skills: ['Docker', 'Kubernetes'] },
+  { id: 'p13', name: 'Anna Kravets', title: 'Product Designer', location: 'Lviv', email: 'anna@teamconnect.app', skills: ['Figma', 'Design systems'] },
+  { id: 'p14', name: 'Oleh Bondar', title: 'QA Engineer', location: 'Kyiv', email: 'oleh@teamconnect.app', skills: ['Test automation', 'Cypress'] },
 ]
 
 export const TEAMS: Team[] = [
@@ -61,10 +72,10 @@ export const TEAMS: Team[] = [
 ]
 
 export const INITIAL_REQUESTS: ChangeRequest[] = [
-  { id: 'q1', teamId: 't4', roleId: 'r15', personId: 'p12', startDate: '2027-01-15', author: 'Dmytro Lytvyn', status: 'pending' },
-  { id: 'q2', teamId: 't6', roleId: 'r18', personId: 'p9', startDate: '2026-12-01', author: 'Olena Koval', status: 'rejected', comment: 'Iryna is already at 100% allocation' },
+  { id: 'q1', kind: 'assign', teamId: 't4', roleId: 'r15', personId: 'p12', startDate: '2027-01-15', authorId: 'p6', status: 'pending' },
+  { id: 'q2', kind: 'assign', teamId: 't6', roleId: 'r18', personId: 'p9', startDate: '2026-12-01', authorId: 'p2', status: 'rejected', comment: 'Iryna is already at 100% allocation' },
 ]
 
-export function personById(id: string | null) {
-  return PEOPLE.find((person) => person.id === id)
+export function allocation(teams: Team[], personId: string) {
+  return teams.flatMap((team) => team.roles).filter((role) => role.personId === personId).reduce((sum, role) => sum + role.share, 0)
 }

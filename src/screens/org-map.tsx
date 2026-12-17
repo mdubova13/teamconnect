@@ -1,7 +1,7 @@
 import { hierarchy, pack, type HierarchyCircularNode } from 'd3-hierarchy'
 import { Plus } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { DEPARTMENTS, personById, type Team } from '../data'
+import { DEPARTMENTS, type Person, type Team } from '../data'
 
 export interface MapDatum {
   id: string
@@ -21,7 +21,8 @@ const SIZE = 800
 const FILLS = ['var(--color-dept-1)', 'var(--color-dept-2)', 'var(--color-dept-3)']
 const STROKES = ['var(--color-dept-1-strong)', 'var(--color-dept-2-strong)', 'var(--color-dept-3-strong)']
 
-function buildTree(teams: Team[]): MapDatum {
+function buildTree(teams: Team[], people: Person[]): MapDatum {
+  const nameOf = (id: string) => people.find((person) => person.id === id)?.name ?? ''
   return {
     id: 'root',
     name: 'TeamConnect',
@@ -39,11 +40,19 @@ function buildTree(teams: Team[]): MapDatum {
         department: index,
         teamId: team.id,
         children: team.roles.map((role) => role.personId
-          ? { id: `${team.id}-${role.id}`, name: personById(role.personId)?.name ?? '', kind: 'person', department: index, teamId: team.id, personId: role.personId, roleId: role.id, roleName: role.name }
+          ? { id: `${team.id}-${role.id}`, name: nameOf(role.personId), kind: 'person', department: index, teamId: team.id, personId: role.personId, roleId: role.id, roleName: role.name }
           : { id: `${team.id}-${role.id}`, name: role.name, kind: 'vacant', department: index, teamId: team.id, roleId: role.id, roleName: role.name }),
       })),
     })),
   }
+}
+
+function describe(node: MapNode) {
+  const { kind, name, roleName } = node.data
+  if (kind === 'person') return `${name}, ${roleName}`
+  if (kind === 'vacant') return `Open role: ${roleName}`
+  const count = node.children?.length ?? 0
+  return kind === 'department' ? `${name} department, ${count} teams` : `${name} team, ${count} roles`
 }
 
 function initials(name: string) {
@@ -57,10 +66,11 @@ function useAnimatedView(target: View) {
   const current = useRef(target)
   useEffect(() => {
     const from = current.current
+    const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650
     const start = performance.now()
     let frame = 0
     const step = (now: number) => {
-      const t = Math.min(1, (now - start) / 650)
+      const t = duration === 0 ? 1 : Math.min(1, (now - start) / duration)
       const ease = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2
       const next: View = [0, 1, 2].map((i) => from[i] + (target[i] - from[i]) * ease) as View
       current.current = next
@@ -75,23 +85,24 @@ function useAnimatedView(target: View) {
 
 interface OrgMapProps {
   teams: Team[]
+  people: Person[]
   focusId: string
   onFocus: (node: MapNode) => void
   onOpenPerson: (personId: string) => void
   onOpenVacancy: (teamId: string, roleId: string) => void
 }
 
-export function useMapRoot(teams: Team[]) {
+export function useMapRoot(teams: Team[], people: Person[]) {
   return useMemo(() => {
-    const root = hierarchy(buildTree(teams))
+    const root = hierarchy(buildTree(teams, people))
       .sum((d) => (d.children ? 0 : 1))
       .sort((a, b) => (b.value ?? 0) - (a.value ?? 0))
     return pack<MapDatum>().size([SIZE, SIZE]).padding((d) => (d.data.kind === 'team' ? 4 : 14))(root)
-  }, [teams])
+  }, [teams, people])
 }
 
-export function OrgMap({ teams, focusId, onFocus, onOpenPerson, onOpenVacancy }: OrgMapProps) {
-  const root = useMapRoot(teams)
+export function OrgMap({ teams, people, focusId, onFocus, onOpenPerson, onOpenVacancy }: OrgMapProps) {
+  const root = useMapRoot(teams, people)
   const nodes = root.descendants()
   const focus = nodes.find((node) => node.data.id === focusId) ?? root
   const target = useMemo<View>(() => [focus.x, focus.y, focus.r * 1.08], [focus])
@@ -113,8 +124,9 @@ export function OrgMap({ teams, focusId, onFocus, onOpenPerson, onOpenVacancy }:
       viewBox={`0 0 ${SIZE} ${SIZE}`}
       className="h-full w-full touch-manipulation select-none"
       role="group"
-      aria-label="Org map"
+      aria-label="Org map. Enter or Space opens a circle, Escape zooms out"
       onClick={() => focus.parent && onFocus(focus.parent)}
+      onKeyDown={(event) => { if (event.key === 'Escape' && focus.parent) onFocus(focus.parent) }}
     >
       {nodes.filter((node) => node.data.kind !== 'root').map((node) => {
         const { cx, cy, r } = place(node)
@@ -126,10 +138,15 @@ export function OrgMap({ teams, focusId, onFocus, onOpenPerson, onOpenVacancy }:
             key={node.data.id}
             role="button"
             tabIndex={0}
-            aria-label={kind === 'vacant' ? `Open role: ${name}` : name}
+            aria-label={describe(node)}
             className="cursor-pointer outline-none [&:focus-visible>circle]:stroke-primary [&:focus-visible>circle]:stroke-[3]"
             onClick={(event) => { event.stopPropagation(); activate(node) }}
-            onKeyDown={(event) => { if (event.key === 'Enter') { event.stopPropagation(); activate(node) } }}
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter' && event.key !== ' ') return
+              event.preventDefault()
+              event.stopPropagation()
+              activate(node)
+            }}
           >
             <circle
               cx={cx}

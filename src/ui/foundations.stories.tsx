@@ -7,7 +7,7 @@ type Story = StoryObj<typeof meta>
 const PALETTE = [
   { group: 'Primary', tokens: ['primary', 'primary-hover', 'primary-active'] },
   { group: 'Secondary', tokens: ['secondary', 'accent'] },
-  { group: 'Neutral', tokens: ['background', 'surface', 'muted', 'border', 'muted-foreground', 'foreground', 'heading'] },
+  { group: 'Neutral', tokens: ['background', 'surface', 'muted', 'border', 'input-border', 'muted-foreground', 'foreground', 'heading'] },
   { group: 'Semantic', tokens: ['success', 'success-soft', 'warning', 'warning-soft', 'error', 'error-soft'] },
 ]
 

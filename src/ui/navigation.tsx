@@ -51,7 +51,7 @@ export function BottomNav() {
 export function Logo() {
   return (
     <div className="flex items-center gap-2 px-2">
-      <span className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground"><Network size={16} /></span>
+      <span className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground"><Network size={16} aria-hidden /></span>
       <span className="text-lg font-semibold text-heading">TeamConnect</span>
     </div>
   )

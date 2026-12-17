@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
-import { personById, type Team } from '../data'
+import type { Team } from '../data'
+import { useStore } from '../store'
 import { Avatar } from '../ui/avatar'
 import { Badge } from '../ui/badge'
 import { Card } from '../ui/card'
@@ -15,6 +16,7 @@ function count(n: number, word: keyof typeof WORDS) {
 }
 
 export function TeamCard({ team }: { team: Team }) {
+  const { personById } = useStore()
   const lead = personById(team.leadId)
   const vacancies = team.roles.filter((role) => role.personId === null).length
   const people = new Set(team.roles.map((role) => role.personId).filter(Boolean)).size

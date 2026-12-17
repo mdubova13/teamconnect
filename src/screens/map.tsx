@@ -1,6 +1,5 @@
 import { ChevronRight, Minus, Plus } from 'lucide-react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { personById } from '../data'
 import { useStore } from '../store'
 import { Avatar } from '../ui/avatar'
 import { Badge } from '../ui/badge'
@@ -9,10 +8,10 @@ import { Card } from '../ui/card'
 import { OrgMap, useMapRoot, type MapNode } from './org-map'
 
 export function MapScreen() {
-  const { teams } = useStore()
+  const { teams, people } = useStore()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
-  const root = useMapRoot(teams)
+  const root = useMapRoot(teams, people)
   const focusId = params.get('focus') ?? 'root'
   const focus = root.descendants().find((node) => node.data.id === focusId) ?? root
   const trail = focus.ancestors().reverse()
@@ -27,7 +26,7 @@ export function MapScreen() {
             {trail.map((node, index) => (
               <span key={node.data.id} className="flex items-center gap-1">
                 {index > 0 && <ChevronRight size={16} aria-hidden />}
-                <button className={index === trail.length - 1 ? 'font-medium text-heading' : 'hover:text-heading hover:underline'} onClick={() => setFocus(node)}>
+                <button aria-current={index === trail.length - 1 ? 'location' : undefined} className={index === trail.length - 1 ? 'font-medium text-heading' : 'hover:text-heading hover:underline'} onClick={() => setFocus(node)}>
                   {node.data.id === 'root' ? 'All teams' : node.data.name}
                 </button>
               </span>
@@ -40,14 +39,15 @@ export function MapScreen() {
         <Card className="relative aspect-square min-h-0 overflow-hidden p-2 lg:aspect-auto lg:flex-1">
           <OrgMap
             teams={teams}
+            people={people}
             focusId={focus.data.id}
             onFocus={setFocus}
             onOpenPerson={(personId) => navigate(`/people/${personId}`)}
             onOpenVacancy={(teamId, roleId) => navigate(`/teams/${teamId}/request?role=${roleId}`)}
           />
           <div className="absolute right-3 bottom-3 flex flex-col gap-1">
-            <button aria-label="Zoom out" disabled={focus.parent === null} onClick={() => focus.parent && setFocus(focus.parent)} className={buttonClass('outline', 'sm', 'size-8 px-0')}><Minus size={16} /></button>
-            <button aria-label="Zoom in" disabled={focus.children?.[0]?.children === undefined} onClick={() => focus.children?.[0] && setFocus(focus.children[0])} className={buttonClass('outline', 'sm', 'size-8 px-0')}><Plus size={16} /></button>
+            <button aria-label="Zoom out" disabled={focus.parent === null} onClick={() => focus.parent && setFocus(focus.parent)} className={buttonClass('outline', 'sm', 'size-8 px-0')}><Minus size={16} aria-hidden /></button>
+            <button aria-label="Zoom in" disabled={focus.children?.[0]?.children === undefined} onClick={() => focus.children?.[0] && setFocus(focus.children[0])} className={buttonClass('outline', 'sm', 'size-8 px-0')}><Plus size={16} aria-hidden /></button>
           </div>
         </Card>
         <Card className="flex flex-col gap-4 overflow-y-auto lg:w-80">
@@ -60,7 +60,7 @@ export function MapScreen() {
 
 function Legend() {
   return (
-    <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+    <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground" aria-hidden>
       <span className="flex items-center gap-1.5"><span className="size-3 rounded-full border border-dept-1-strong bg-dept-1" /> Person</span>
       <span className="flex items-center gap-1.5"><span className="size-3 rounded-full border border-dashed border-dept-1-strong bg-surface" /> Open role</span>
       <span className="flex items-center gap-1.5"><span className="size-3 rounded-full border border-dept-1-strong bg-surface" /> Team</span>
@@ -69,7 +69,7 @@ function Legend() {
 }
 
 function FocusPanel({ focus, onFocus }: { focus: MapNode; onFocus: (node: MapNode) => void }) {
-  const { teams } = useStore()
+  const { teams, personById } = useStore()
   if (focus.data.kind === 'team') {
     const team = teams.find((item) => item.id === focus.data.teamId)!
     const lead = personById(team.leadId)
