@@ -1,0 +1,45 @@
+@import '@fontsource-variable/instrument-sans';
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
+
+  --color-primary: #0d5148;
+  --color-primary-hover: #0a4039;
+  --color-primary-active: #072f2a;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #e8f5e3;
+  --color-secondary-foreground: #0d5148;
+  --color-accent: #7fcf68;
+
+  --color-background: #fafaf9;
+  --color-surface: #ffffff;
+  --color-foreground: #334155;
+  --color-heading: #0f172a;
+  --color-muted: #f1f5f9;
+  --color-muted-foreground: #64748b;
+  --color-border: #e2e8f0;
+
+  --color-success: #15803d;
+  --color-success-soft: #dcfce7;
+  --color-warning: #b45309;
+  --color-warning-soft: #fef3c7;
+  --color-error: #c2261c;
+  --color-error-soft: #fee2e2;
+
+  --color-dept-1: #cfe8dc;
+  --color-dept-1-strong: #3f8f6b;
+  --color-dept-2: #d5e3f5;
+  --color-dept-2-strong: #3f6fa8;
+  --color-dept-3: #e7ddf5;
+  --color-dept-3-strong: #7a55b0;
+
+  --radius-md: 0.625rem;
+}
+
+body {
+  @apply bg-background text-foreground font-sans antialiased;
+}
+h1 { @apply text-3xl font-semibold text-heading; }
+h2 { @apply text-xl font-semibold text-heading; }
+h3 { @apply text-base font-semibold text-heading; }

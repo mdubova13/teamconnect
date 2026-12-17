@@ -1,0 +1,41 @@
+{
+  "name": "teamconnect",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "oxlint",
+    "preview": "vite preview",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build"
+  },
+  "dependencies": {
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "clsx": "^2.1.1",
+    "d3-hierarchy": "^3.1.3",
+    "lucide-react": "^1.93.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.4",
+    "tailwind-merge": "^3.7.3"
+  },
+  "devDependencies": {
+    "@storybook/addon-a11y": "11.0.6",
+    "@storybook/addon-docs": "11.0.6",
+    "@storybook/react-vite": "11.0.6",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/d3-hierarchy": "^3.1.7",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "oxlint": "^1.97.0",
+    "react-docgen": "^8.0.2",
+    "storybook": "11.0.6",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.3"
+  }
+}
