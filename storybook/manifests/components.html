@@ -1,0 +1,1925 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Components Manifest</title>
+  <style>
+      :root {
+          --bg: #0b0c10;
+          --panel: #121318;
+          --muted: #9aa0a6;
+          --fg: #e8eaed;
+          --ok: #22c55e;
+          --info: #1e88e5;
+          --err: #c62828;
+          --ok-bg: #0c1a13;
+          --info-bg: #0c1624;
+          --err-bg: #1a0e0e;
+          --chip: #1f2330;
+          --border: #2b2f3a;
+          --link: #8ab4f8;
+          --active-ring: 1px; /* 1px active ring for pills and toggles */
+      }
+
+      * {
+          box-sizing: border-box;
+      }
+
+      html,
+      body {
+          margin: 0;
+          background: var(--bg);
+          color: var(--fg);
+          font: 14px/1.5 system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          Ubuntu,
+          Cantarell,
+          'Helvetica Neue',
+          Arial,
+          'Noto Sans';
+      }
+
+      .wrap {
+          max-width: 1100px;
+          margin: 0 auto;
+          padding: 16px 20px;
+      }
+
+      header {
+          position: sticky;
+          top: 0;
+          backdrop-filter: blur(6px);
+          background: color-mix(in srgb, var(--bg) 84%, transparent);
+          border-bottom: 1px solid var(--border);
+          z-index: 10;
+      }
+
+      h1 {
+          font-size: 20px;
+          margin: 0 0 6px;
+      }
+
+      .summary {
+          display: flex;
+          gap: 12px;
+          flex-wrap: wrap;
+          align-items: center;
+      }
+
+      /* Top filter pills */
+      .filter-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 6px 12px;
+          border: 1px solid var(--border);
+          border-radius: 999px;
+          background: var(--panel);
+          text-decoration: none;
+          cursor: pointer;
+          user-select: none;
+          color: var(--fg);
+      }
+
+      .filter-pill.ok {
+          color: #b9f6ca;
+          border-color: color-mix(in srgb, var(--ok) 55%, var(--border));
+          background: color-mix(in srgb, var(--ok) 18%, #000);
+      }
+
+      .filter-pill.info {
+          color: #b3d9ff;
+          border-color: color-mix(in srgb, var(--info) 55%, var(--border));
+          background: var(--info-bg);
+      }
+
+      .filter-pill.err {
+          color: #ff9aa0;
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+          background: var(--err-bg);
+      }
+
+      .filter-pill.all {
+          color: #d7dbe0;
+          border-color: var(--border);
+          background: var(--panel);
+      }
+
+      .filter-pill[aria-disabled='true'] {
+          cursor: default;
+          text-decoration: none;
+      }
+
+      .filter-pill:focus,
+      .filter-pill:active {
+          outline: none;
+          box-shadow: none;
+      }
+
+      /* Selected top pill ring via :target */
+      #filter-all:target ~ header .filter-pill[data-k='all'],
+      #filter-errors:target ~ header .filter-pill[data-k='errors'],
+      #filter-infos:target ~ header .filter-pill[data-k='infos'],
+      #filter-story-errors:target ~ header .filter-pill[data-k='story-errors'],
+      #filter-story-warnings:target ~ header .filter-pill[data-k='story-warnings'],
+      #filter-no-api:target ~ header .filter-pill[data-k='no-api'],
+      #filter-doc-errors:target ~ header .filter-pill[data-k='docs'],
+      #filter-docs:target ~ header .filter-pill[data-k='docs'] {
+          box-shadow: 0 0 0 var(--active-ring) currentColor;
+          border-color: currentColor;
+      }
+
+      /* Hidden targets for filtering */
+      #filter-all,
+      #filter-errors,
+      #filter-infos,
+      #filter-story-errors,
+      #filter-story-warnings,
+      #filter-no-api,
+      #filter-doc-errors,
+      #filter-docs {
+          display: none;
+      }
+
+      main {
+          padding: 36px 0 40px;
+      }
+
+      .grid {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: 18px;
+      }
+
+      /* one card per row */
+
+      .card {
+          border: 1px solid var(--border);
+          background: var(--panel);
+          border-radius: 14px;
+          padding: 14px;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+          /* Keep a deep-linked card clear of the sticky header when scrolled into view */
+          scroll-margin-top: 110px;
+      }
+
+      /* Highlight the card deep-linked via components.html#<manifest-id> */
+      .card:target {
+          box-shadow: 0 0 0 2px var(--info);
+          border-color: var(--info);
+      }
+
+      .head {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+      }
+
+      .title {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+      }
+
+      .title h2 {
+          font-size: 16px;
+          margin: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+      }
+
+      .meta {
+          font-size: 12px;
+          color: var(--muted);
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+      }
+
+      .kv {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+      }
+
+      .chip {
+          font-size: 12px;
+          padding: 4px 8px;
+          border-radius: 999px;
+          background: var(--chip);
+          border: 1px solid var(--border);
+      }
+
+      .hint {
+          color: var(--muted);
+          font-size: 12px;
+      }
+
+      .badges {
+          display: flex;
+          gap: 8px;
+          flex-wrap: wrap;
+      }
+
+      /* Per-card badges: labels become toggles when clickable */
+      .badge {
+          font-size: 12px;
+          padding: 3px 8px;
+          border-radius: 999px;
+          border: 1px solid var(--border);
+          background: var(--chip);
+          color: #d7dbe0;
+      }
+
+      .badge.ok {
+          color: #b9f6ca;
+          border-color: color-mix(in srgb, var(--ok) 55%, var(--border));
+      }
+
+      .badge.info {
+          color: #b3d9ff;
+          border-color: color-mix(in srgb, var(--info) 55%, var(--border));
+      }
+
+      .badge.err {
+          color: #ff9aa0;
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+      }
+
+      .snippet-warning {
+          margin-top: 8px;
+          padding: 8px 10px;
+          border-radius: 8px;
+          border: 1px solid color-mix(in srgb, var(--info) 45%, var(--border));
+          background: var(--info-bg);
+          color: #b3d9ff;
+          font-size: 12px;
+      }
+
+      .as-toggle {
+          cursor: pointer;
+      }
+
+      /* 1px ring on active toggle */
+      .tg-err:checked + label.as-toggle,
+      .tg-info:checked + label.as-toggle,
+      .tg-stories:checked + label.as-toggle,
+      .tg-docs:checked + label.as-toggle,
+      .tg-subcomponents:checked + label.as-toggle,
+      .tg-content:checked + label.as-toggle,
+      .tg-props:checked + label.as-toggle {
+          box-shadow: 0 0 0 var(--active-ring) currentColor;
+          border-color: currentColor;
+      }
+
+      /* Panels: hidden by default, shown when respective toggle checked */
+      .panels {
+          display: grid;
+          gap: 10px;
+      }
+
+      .panel {
+          display: none;
+      }
+
+      .tg-err:checked ~ .panels .panel-err {
+          display: grid;
+      }
+
+      .tg-info:checked ~ .panels .panel-info {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-stories:checked ~ .panels .panel-stories {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-docs:checked ~ .panels .panel-docs {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-subcomponents:checked ~ .panels .panel-subcomponents {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-content:checked ~ .panels .panel-content {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-props:checked ~ .panels .panel-props {
+          display: grid;
+      }
+
+      /* Colored notes for API error + info */
+      .note {
+          padding: 12px;
+          border: 1px solid var(--border);
+          border-radius: 10px;
+      }
+
+      .note.err {
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+          background: var(--err-bg);
+          color: #ffd1d4;
+      }
+
+      .note.info {
+          border-color: color-mix(in srgb, var(--info) 55%, var(--border));
+          background: var(--info-bg);
+          color: #d6e8ff;
+      }
+
+      .note.ok {
+          border-color: color-mix(in srgb, var(--ok) 55%, var(--border));
+          background: var(--ok-bg);
+          color: var(--fg);
+      }
+
+      .note-title {
+          font-weight: 600;
+          margin-bottom: 6px;
+      }
+
+      .note-body {
+          white-space: normal;
+      }
+
+      /* Story error cards */
+      .ex {
+          padding: 10px;
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          background: #0f131b;
+      }
+
+      .ex.err {
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+      }
+
+      .row {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          flex-wrap: wrap;
+      }
+
+      .status-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          display: inline-block;
+      }
+
+      .dot-ok {
+          background: var(--ok);
+      }
+
+      .dot-err {
+          background: var(--err);
+      }
+
+      .ex-name {
+          font-weight: 600;
+      }
+
+      /* Error groups (visible in errors filter) */
+      .error-groups {
+          display: none;
+          margin-bottom: 16px;
+      }
+
+      .group {
+          border: 1px solid var(--border);
+          background: var(--panel);
+          border-radius: 14px;
+          overflow: hidden;
+      }
+
+      .group + .group {
+          margin-top: 12px;
+      }
+
+      .group-header {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 12px 14px;
+          cursor: pointer;
+          border-bottom: 1px solid var(--border);
+      }
+
+      .group-header:hover {
+          background: #141722;
+      }
+
+      .group-title {
+          font-weight: 600;
+          flex: 1;
+      }
+
+      .group-count {
+          font-size: 12px;
+          color: var(--muted);
+      }
+
+      .group-cards {
+          display: none;
+          padding: 12px;
+      }
+
+      .group .card {
+          margin: 12px 0;
+      }
+
+      .group .card:first-child {
+          margin-top: 0;
+      }
+
+      .group .card:last-child {
+          margin-bottom: 0;
+      }
+
+      /* caret rotation */
+      .group-tg:checked + label .caret {
+          transform: rotate(90deg);
+      }
+
+      .caret {
+          transition: transform 0.15s ease;
+      }
+
+      /* toggle body */
+      .group-tg:checked ~ .group-cards {
+          display: block;
+      }
+
+      /* CSS-only filtering of cards via top pills */
+      #filter-errors:target ~ main .card:not(.has-error):not(.has-story-error) {
+          display: none;
+      }
+
+      #filter-infos:target ~ main .card:not(.has-info) {
+          display: none;
+      }
+
+      #filter-story-errors:target ~ main .card:not(.has-story-error) {
+          display: none;
+      }
+
+      #filter-story-warnings:target ~ main .card:not(.has-story-warning) {
+          display: none;
+      }
+
+      #filter-no-api:target ~ main .card:not(.missing-api) {
+          display: none;
+      }
+
+      #filter-doc-errors:target ~ main .card:not(.has-doc-error) {
+          display: none;
+      }
+
+      #filter-docs:target ~ main .card:has(> .tg-docs),
+      #filter-docs:target ~ main .card.is-doc {
+          display: block;
+      }
+
+      #filter-docs:target ~ main .card:not(:has(> .tg-docs)):not(.is-doc) {
+          display: none;
+      }
+
+      #filter-all:target ~ main .card {
+          display: block;
+      }
+
+      /* In errors view, hide standalone component-error cards in the regular grid (they will appear in groups) */
+      #filter-errors:target ~ main .grid .card.has-error {
+          display: none;
+      }
+
+      /* Show grouped section only in errors view */
+      #filter-errors:target ~ main .error-groups {
+          display: block;
+      }
+
+      /* Section titles */
+      .section-title {
+          font-size: 16px;
+          font-weight: 600;
+          color: var(--muted);
+          margin: 24px 0 12px;
+          padding-bottom: 8px;
+          border-bottom: 1px solid var(--border);
+      }
+      .section-title:first-child {
+          margin-top: 0;
+      }
+
+      /* When a toggle is checked, show the corresponding panel */
+      .card > .tg-err:checked ~ .panels .panel-err {
+          display: grid;
+      }
+      
+      .card > .tg-info:checked ~ .panels .panel-info {
+          display: grid;
+      }
+      
+      .card > .tg-stories:checked ~ .panels .panel-stories {
+          display: grid;
+      }
+
+      .card > .tg-docs:checked ~ .panels .panel-docs {
+          display: grid;
+      }
+
+      .card > .tg-subcomponents:checked ~ .panels .panel-subcomponents {
+          display: grid;
+      }
+
+      .card > .tg-content:checked ~ .panels .panel-content {
+          display: grid;
+      }
+
+      /* Add vertical spacing around panels only when any panel is visible */
+      .card > .tg-err:checked ~ .panels,
+      .card > .tg-info:checked ~ .panels,
+      .card > .tg-stories:checked ~ .panels,
+      .card > .tg-docs:checked ~ .panels,
+      .card > .tg-subcomponents:checked ~ .panels,
+      .card > .tg-content:checked ~ .panels,
+      .card > .tg-props:checked ~ .panels {
+          margin: 10px 0;
+      }
+
+      /* Optional: a subtle 1px ring on the active badge, using :has() if available */
+      @supports selector(.card:has(.tg-err:checked)) {
+          .card:has(.tg-err:checked) label[for$='-err'],
+          .card:has(.tg-info:checked) label[for$='-info'],
+          .card:has(.tg-stories:checked) label[for$='-stories'],
+          .card:has(.tg-docs:checked) label[for$='-docs'],
+          .card:has(.tg-subcomponents:checked) label[for$='-subcomponents'],
+          .card:has(.tg-content:checked) label[for$='-content'],
+          .card:has(.tg-props:checked) label[for$='-props'] {
+              box-shadow: 0 0 0 1px currentColor;
+              border-color: currentColor;
+          }
+      }
+
+      /* Wrap long lines in code blocks at ~120 characters */
+      pre, code {
+          font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      }
+      pre {
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+          word-break: break-word;
+          overflow-x: auto; /* fallback for extremely long tokens */
+          margin: 8px 0 0;
+      }
+      pre > code {
+          display: block;
+          white-space: inherit;
+          overflow-wrap: inherit;
+          word-break: inherit;
+          inline-size: min(100%, 120ch);
+      }
+
+      /* MDX content container for docs */
+      .mdx-content {
+          background: #0f131b;
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          padding: 12px;
+          max-height: 400px;
+          overflow-y: auto;
+          margin-top: 8px;
+      }
+  </style>
+</head>
+<body>
+<!-- Hidden targets for the top-level filters -->
+<span id="filter-all"></span>
+<span id="filter-errors"></span>
+<span id="filter-infos"></span>
+<span id="filter-story-errors"></span>
+<span id="filter-story-warnings"></span>
+<span id="filter-no-api"></span>
+<span id="filter-doc-errors"></span>
+<span id="filter-docs"></span>
+<header>
+  <div class="wrap">
+    <h1>Manifest Debugger</h1>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">1/8 API error</a><a class="filter-pill info" data-k="infos" href="#filter-infos">8/8 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">2/8 without API description</a><span class="filter-pill ok" aria-disabled="true">33 stories ok</span></div>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <div class="note info" style="margin-bottom: 16px;">
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>0.4s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <pre><code>typescript: {
+  reactDocgen: 'react-docgen-typescript',
+}</code></pre>
+            Note: <code>react-docgen-typescript</code> can be slower. If performance is acceptable for your project, it generally produces better results.
+            <a href="https://storybook.js.org/docs/api/main-config/main-config-typescript#reactdocgen" target="_blank">Learn more</a>
+          </div>
+    <h2 class="section-title">Components</h2>
+    <div class="grid" role="list">
+      
+<article
+  id="ui-kit-avatar"
+  class="card 
+  no-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Avatar">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Avatar</h2>
+      <div class="badges">
+        <label for="c-0-ui-kit-avatar-props" class="badge ok as-toggle">3 prop types</label>
+        <label for="c-0-ui-kit-avatar-info" class="badge info as-toggle">1 info</label>
+        <label for="c-0-ui-kit-avatar-stories" class="badge ok as-toggle">3 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/ui/avatar.stories.tsx">ui-kit-avatar · ./src/ui/avatar.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-0-ui-kit-avatar-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-0-ui-kit-avatar-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-0-ui-kit-avatar-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-docgen)</small></span>
+              <span class="badge ok">3 prop types</span>
+            </div>
+            <pre><code>Component: src/ui/avatar.tsx::Avatar</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>label?: string
+
+name: string
+
+size?: keyof typeof SIZES = &#39;md&#39;</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Avatar } from './avatar';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Small</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Small = () =&gt; &lt;Avatar name=&quot;Olena Koval&quot; size=&quot;sm&quot; /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Medium</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Medium = () =&gt; &lt;Avatar name=&quot;Olena Koval&quot; /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Large</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Large = () =&gt; &lt;Avatar name=&quot;Olena Koval&quot; size=&quot;lg&quot; /&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="ui-kit-badge"
+  class="card 
+  no-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Badge">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Badge</h2>
+      <div class="badges">
+        <label for="c-1-ui-kit-badge-props" class="badge ok as-toggle">2 prop types</label>
+        <label for="c-1-ui-kit-badge-info" class="badge info as-toggle">1 info</label>
+        <label for="c-1-ui-kit-badge-stories" class="badge ok as-toggle">5 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/ui/badge.stories.tsx">ui-kit-badge · ./src/ui/badge.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-1-ui-kit-badge-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-1-ui-kit-badge-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-1-ui-kit-badge-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-docgen)</small></span>
+              <span class="badge ok">2 prop types</span>
+            </div>
+            <pre><code>Component: src/ui/badge.tsx::Badge</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>children: ReactNode
+
+tone?: keyof typeof TONES = &#39;neutral&#39;</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Badge } from './badge';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Neutral</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Neutral = () =&gt; &lt;Badge&gt;Pending&lt;/Badge&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Success</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Success = () =&gt; &lt;Badge tone=&quot;success&quot;&gt;Approved&lt;/Badge&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Warning</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Warning = () =&gt; &lt;Badge tone=&quot;warning&quot;&gt;Pending&lt;/Badge&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Error</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Error = () =&gt; &lt;Badge tone=&quot;error&quot;&gt;Rejected&lt;/Badge&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Brand</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Brand = () =&gt; &lt;Badge tone=&quot;brand&quot;&gt;Figma&lt;/Badge&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="ui-kit-button"
+  class="card 
+  no-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Button">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Button</h2>
+      <div class="badges">
+        <label for="c-2-ui-kit-button-props" class="badge ok as-toggle">2 prop types</label>
+        <label for="c-2-ui-kit-button-info" class="badge info as-toggle">1 info</label>
+        <label for="c-2-ui-kit-button-stories" class="badge ok as-toggle">8 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/ui/button.stories.tsx">ui-kit-button · ./src/ui/button.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-2-ui-kit-button-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-2-ui-kit-button-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-2-ui-kit-button-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-docgen)</small></span>
+              <span class="badge ok">2 prop types</span>
+            </div>
+            <pre><code>Component: src/ui/button.tsx::Button</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>size?: keyof typeof SIZES
+
+variant?: keyof typeof VARIANTS</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Button } from './button';
+import { Plus } from 'lucide-react';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Primary</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Primary = () =&gt; &lt;Button&gt;Assign person&lt;/Button&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Secondary</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Secondary = () =&gt; &lt;Button variant=&quot;secondary&quot;&gt;Assign person&lt;/Button&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Outline</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Outline = () =&gt; &lt;Button variant=&quot;outline&quot;&gt;Assign person&lt;/Button&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Ghost</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Ghost = () =&gt; &lt;Button variant=&quot;ghost&quot;&gt;Assign person&lt;/Button&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Danger</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Danger = () =&gt; &lt;Button variant=&quot;danger&quot;&gt;Reject&lt;/Button&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Icon</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WithIcon = () =&gt; &lt;Button&gt;&lt;&gt;&lt;Plus size={16} /&gt; Add role&lt;/&gt;&lt;/Button&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Disabled</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Disabled = () =&gt; &lt;Button disabled&gt;Assign person&lt;/Button&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">All States</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const AllStates = () =&gt; (
+  &lt;table className=&quot;text-sm&quot;&gt;
+    &lt;thead&gt;
+      &lt;tr className=&quot;text-left text-muted-foreground&quot;&gt;
+        &lt;th className=&quot;p-2&quot;&gt;Variant&lt;/th&gt;&lt;th className=&quot;p-2&quot;&gt;Default&lt;/th&gt;&lt;th className=&quot;p-2&quot;&gt;Hover&lt;/th&gt;&lt;th className=&quot;p-2&quot;&gt;Active&lt;/th&gt;&lt;th className=&quot;p-2&quot;&gt;Disabled&lt;/th&gt;
+      &lt;/tr&gt;
+    &lt;/thead&gt;
+    &lt;tbody&gt;
+      {(Object.keys(STATE_CLASSES) as (keyof typeof STATE_CLASSES)[]).map((variant) =&gt; (
+        &lt;tr key={variant}&gt;
+          &lt;td className=&quot;p-2 font-medium&quot;&gt;{variant}&lt;/td&gt;
+          &lt;td className=&quot;p-2&quot;&gt;&lt;Button variant={variant}&gt;Button&lt;/Button&gt;&lt;/td&gt;
+          &lt;td className=&quot;p-2&quot;&gt;&lt;Button variant={variant} className={STATE_CLASSES[variant].hover}&gt;Button&lt;/Button&gt;&lt;/td&gt;
+          &lt;td className=&quot;p-2&quot;&gt;&lt;Button variant={variant} className={STATE_CLASSES[variant].active}&gt;Button&lt;/Button&gt;&lt;/td&gt;
+          &lt;td className=&quot;p-2&quot;&gt;&lt;Button variant={variant} disabled&gt;Button&lt;/Button&gt;&lt;/td&gt;
+        &lt;/tr&gt;
+      ))}
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="ui-kit-card"
+  class="card 
+  no-error
+  has-info
+  no-story-error
+  no-story-warning
+  missing-api
+  no-doc-error"
+  role="listitem"
+  aria-label="Card">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Card</h2>
+      <div class="badges">
+        <span class="badge">no API description</span>
+        <label for="c-3-ui-kit-card-info" class="badge info as-toggle">1 info</label>
+        <label for="c-3-ui-kit-card-stories" class="badge ok as-toggle">3 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/ui/card.stories.tsx">ui-kit-card · ./src/ui/card.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-3-ui-kit-card-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-3-ui-kit-card-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Avatar } from './avatar';
+import { Badge } from './badge';
+import { Card } from './card';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Basic</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Basic = () =&gt; &lt;Card className=&quot;max-w-sm&quot;&gt;Simple card content&lt;/Card&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Team Card</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const TeamCard = () =&gt; (
+  &lt;Card className=&quot;max-w-xs&quot;&gt;
+    &lt;div className=&quot;flex items-start justify-between&quot;&gt;
+      &lt;h3&gt;Payments platform&lt;/h3&gt;
+      &lt;Badge tone=&quot;warning&quot;&gt;2 open roles&lt;/Badge&gt;
+    &lt;/div&gt;
+    &lt;p className=&quot;mt-1 text-sm text-muted-foreground&quot;&gt;Product · 8 people&lt;/p&gt;
+    &lt;div className=&quot;mt-4 flex items-center gap-2 text-sm&quot;&gt;&lt;Avatar name=&quot;Andrii Melnyk&quot; size=&quot;sm&quot; /&gt; Andrii Melnyk, team lead&lt;/div&gt;
+  &lt;/Card&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Stat Card</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const StatCard = () =&gt; (
+  &lt;Card className=&quot;max-w-[200px]&quot;&gt;
+    &lt;p className=&quot;text-sm text-muted-foreground&quot;&gt;Open roles&lt;/p&gt;
+    &lt;p className=&quot;mt-1 text-3xl font-semibold text-heading&quot;&gt;14&lt;/p&gt;
+  &lt;/Card&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="design-tokens-foundations"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Foundations">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Foundations</h2>
+      <div class="badges">
+        <label for="c-4-design-tokens-foundations-err" class="badge err as-toggle">API error</label>
+        <label for="c-4-design-tokens-foundations-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-4-design-tokens-foundations-stories" class="badge ok as-toggle">2 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/ui/foundations.stories.tsx">design-tokens-foundations · ./src/ui/foundations.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-4-design-tokens-foundations-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-4-design-tokens-foundations-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-4-design-tokens-foundations-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+src/ui/foundations.stories.tsx: (3:0)
+&gt; 3 | const meta = { title: &#39;Design tokens/Foundations&#39; } satisfies Meta
+    | ^
+
+./src/ui/foundations.stories.tsx:
+import type { Meta, StoryObj } from &#39;@storybook/react-vite&#39;
+
+const meta = { title: &#39;Design tokens/Foundations&#39; } satisfies Meta
+export default meta
+type Story = StoryObj&lt;typeof meta&gt;
+
+const PALETTE = [
+  { group: &#39;Primary&#39;, tokens: [&#39;primary&#39;, &#39;primary-hover&#39;, &#39;primary-active&#39;] },
+  { group: &#39;Secondary&#39;, tokens: [&#39;secondary&#39;, &#39;accent&#39;] },
+  { group: &#39;Neutral&#39;, tokens: [&#39;background&#39;, &#39;surface&#39;, &#39;muted&#39;, &#39;border&#39;, &#39;input-border&#39;, &#39;muted-foreground&#39;, &#39;foreground&#39;, &#39;heading&#39;] },
+  { group: &#39;Semantic&#39;, tokens: [&#39;success&#39;, &#39;success-soft&#39;, &#39;warning&#39;, &#39;warning-soft&#39;, &#39;error&#39;, &#39;error-soft&#39;] },
+]
+
+export const Colors: Story = {
+  render: () =&gt; (
+    &lt;div className=&quot;flex flex-col gap-6&quot;&gt;
+      {PALETTE.map(({ group, tokens }) =&gt; (
+        &lt;section key={group}&gt;
+          &lt;h3 className=&quot;mb-2&quot;&gt;{group}&lt;/h3&gt;
+          &lt;div className=&quot;flex flex-wrap gap-3&quot;&gt;
+            {tokens.map((token) =&gt; (
+              &lt;div key={token} className=&quot;w-32&quot;&gt;
+                &lt;div className=&quot;h-16 rounded-md border border-border&quot; style={{ background: `var(--color-${token})` }} /&gt;
+                &lt;p className=&quot;mt-1 text-xs&quot;&gt;{token}&lt;/p&gt;
+              &lt;/div&gt;
+            ))}
+          &lt;/div&gt;
+        &lt;/section&gt;
+      ))}
+    &lt;/div&gt;
+  ),
+}
+
+export const Typography: Story = {
+  render: () =&gt; (
+    &lt;div className=&quot;flex flex-col gap-4&quot;&gt;
+      &lt;h1&gt;H1 · Team map (30px, 600)&lt;/h1&gt;
+      &lt;h2&gt;H2 · Payments platform (20px, 600)&lt;/h2&gt;
+      &lt;h3&gt;H3 · Team roles (16px, 600)&lt;/h3&gt;
+      &lt;p className=&quot;text-sm&quot;&gt;Body · Main interface text, Instrument Sans 14px, 400&lt;/p&gt;
+      &lt;p className=&quot;text-xs text-muted-foreground&quot;&gt;Caption · Supporting text and labels, 12px&lt;/p&gt;
+    &lt;/div&gt;
+  ),
+}
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { Foundations } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Colors</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Colors = () =&gt; (
+  &lt;div className=&quot;flex flex-col gap-6&quot;&gt;
+    {PALETTE.map(({ group, tokens }) =&gt; (
+      &lt;section key={group}&gt;
+        &lt;h3 className=&quot;mb-2&quot;&gt;{group}&lt;/h3&gt;
+        &lt;div className=&quot;flex flex-wrap gap-3&quot;&gt;
+          {tokens.map((token) =&gt; (
+            &lt;div key={token} className=&quot;w-32&quot;&gt;
+              &lt;div className=&quot;h-16 rounded-md border border-border&quot; style={{ background: `var(--color-${token})` }} /&gt;
+              &lt;p className=&quot;mt-1 text-xs&quot;&gt;{token}&lt;/p&gt;
+            &lt;/div&gt;
+          ))}
+        &lt;/div&gt;
+      &lt;/section&gt;
+    ))}
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Typography</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Typography = () =&gt; (
+  &lt;div className=&quot;flex flex-col gap-4&quot;&gt;
+    &lt;h1&gt;H1 · Team map (30px, 600)&lt;/h1&gt;
+    &lt;h2&gt;H2 · Payments platform (20px, 600)&lt;/h2&gt;
+    &lt;h3&gt;H3 · Team roles (16px, 600)&lt;/h3&gt;
+    &lt;p className=&quot;text-sm&quot;&gt;Body · Main interface text, Instrument Sans 14px, 400&lt;/p&gt;
+    &lt;p className=&quot;text-xs text-muted-foreground&quot;&gt;Caption · Supporting text and labels, 12px&lt;/p&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="ui-kit-input"
+  class="card 
+  no-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Input">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Input</h2>
+      <div class="badges">
+        <label for="c-5-ui-kit-input-props" class="badge ok as-toggle">3 prop types</label>
+        <label for="c-5-ui-kit-input-info" class="badge info as-toggle">1 info</label>
+        <label for="c-5-ui-kit-input-stories" class="badge ok as-toggle">6 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/ui/input.stories.tsx">ui-kit-input · ./src/ui/input.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-5-ui-kit-input-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-5-ui-kit-input-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-5-ui-kit-input-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-docgen)</small></span>
+              <span class="badge ok">3 prop types</span>
+            </div>
+            <pre><code>Component: src/ui/input.tsx::Input</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>error?: string
+
+hint?: string
+
+label?: string</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Input } from './input';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Default</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Default = () =&gt; &lt;Input label=&quot;Start date&quot; placeholder=&quot;dd.mm.yyyy&quot; /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Hint</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WithHint = () =&gt; (
+  &lt;Input
+    label=&quot;Start date&quot;
+    placeholder=&quot;dd.mm.yyyy&quot;
+    hint=&quot;The change appears on the map on this date&quot;
+  /&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Filled</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Filled = () =&gt; (
+  &lt;Input
+    label=&quot;Start date&quot;
+    placeholder=&quot;dd.mm.yyyy&quot;
+    defaultValue=&quot;01.02.2027&quot;
+  /&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Error</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Error = () =&gt; (
+  &lt;Input
+    label=&quot;Start date&quot;
+    placeholder=&quot;dd.mm.yyyy&quot;
+    defaultValue=&quot;31.02.2027&quot;
+    error=&quot;This date does not exist&quot;
+  /&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Disabled</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Disabled = () =&gt; (
+  &lt;Input
+    label=&quot;Start date&quot;
+    placeholder=&quot;dd.mm.yyyy&quot;
+    disabled
+    defaultValue=&quot;Olena Koval&quot;
+  /&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Search</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Search = () =&gt; (
+  &lt;Input
+    label={undefined}
+    placeholder=&quot;Search people, teams, skills&quot;
+    type=&quot;search&quot;
+  /&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="ui-kit-select"
+  class="card 
+  no-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Select">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Select</h2>
+      <div class="badges">
+        <label for="c-6-ui-kit-select-props" class="badge ok as-toggle">3 prop types</label>
+        <label for="c-6-ui-kit-select-info" class="badge info as-toggle">1 info</label>
+        <label for="c-6-ui-kit-select-stories" class="badge ok as-toggle">4 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/ui/select.stories.tsx">ui-kit-select · ./src/ui/select.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-6-ui-kit-select-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-6-ui-kit-select-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-6-ui-kit-select-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-docgen)</small></span>
+              <span class="badge ok">3 prop types</span>
+            </div>
+            <pre><code>Component: src/ui/input.tsx::Select</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>error?: string
+
+hint?: string
+
+label?: string</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Select } from './input';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Default</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Default = () =&gt; (
+  &lt;Select label=&quot;Person&quot;&gt;
+    &lt;&gt;
+      &lt;option value=&quot;&quot;&gt;Choose from the list&lt;/option&gt;
+      &lt;option value=&quot;p13&quot;&gt;Anna Kravets, Product Designer · 0% allocated&lt;/option&gt;
+      &lt;option value=&quot;p3&quot;&gt;Marta Boiko, Product Designer · 100% allocated&lt;/option&gt;
+    &lt;/&gt;
+  &lt;/Select&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With Hint</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WithHint = () =&gt; (
+  &lt;Select
+    label=&quot;Person&quot;
+    hint=&quot;Allocation shows how busy each person already is&quot;
+  &gt;
+    &lt;&gt;
+      &lt;option value=&quot;&quot;&gt;Choose from the list&lt;/option&gt;
+      &lt;option value=&quot;p13&quot;&gt;Anna Kravets, Product Designer · 0% allocated&lt;/option&gt;
+      &lt;option value=&quot;p3&quot;&gt;Marta Boiko, Product Designer · 100% allocated&lt;/option&gt;
+    &lt;/&gt;
+  &lt;/Select&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Error</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Error = () =&gt; (
+  &lt;Select label=&quot;Person&quot; error=&quot;Choose a person&quot;&gt;
+    &lt;&gt;
+      &lt;option value=&quot;&quot;&gt;Choose from the list&lt;/option&gt;
+      &lt;option value=&quot;p13&quot;&gt;Anna Kravets, Product Designer · 0% allocated&lt;/option&gt;
+      &lt;option value=&quot;p3&quot;&gt;Marta Boiko, Product Designer · 100% allocated&lt;/option&gt;
+    &lt;/&gt;
+  &lt;/Select&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Disabled</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Disabled = () =&gt; (
+  &lt;Select label=&quot;Person&quot; disabled&gt;
+    &lt;&gt;
+      &lt;option value=&quot;&quot;&gt;Choose from the list&lt;/option&gt;
+      &lt;option value=&quot;p13&quot;&gt;Anna Kravets, Product Designer · 0% allocated&lt;/option&gt;
+      &lt;option value=&quot;p3&quot;&gt;Marta Boiko, Product Designer · 100% allocated&lt;/option&gt;
+    &lt;/&gt;
+  &lt;/Select&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="ui-kit-navigation"
+  class="card 
+  no-error
+  has-info
+  no-story-error
+  no-story-warning
+  missing-api
+  no-doc-error"
+  role="listitem"
+  aria-label="Sidebar">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Sidebar</h2>
+      <div class="badges">
+        <span class="badge">no API description</span>
+        <label for="c-7-ui-kit-navigation-info" class="badge info as-toggle">1 info</label>
+        <label for="c-7-ui-kit-navigation-stories" class="badge ok as-toggle">2 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/ui/navigation.stories.tsx">ui-kit-navigation · ./src/ui/navigation.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-7-ui-kit-navigation-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-7-ui-kit-navigation-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { BottomNav, Sidebar } from './navigation';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Desktop Sidebar</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const DesktopSidebar = () =&gt; &lt;div className=&quot;flex h-96&quot;&gt;&lt;Sidebar /&gt;&lt;/div&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Mobile Bottom Nav</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const MobileBottomNav = () =&gt; &lt;div className=&quot;relative h-40&quot;&gt;&lt;BottomNav /&gt;&lt;/div&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+    </div>
+    <div class="error-groups" role="region" aria-label="API error groups">
+        <section class="group">
+          <input id="no-component-found-toggle" class="group-tg" type="checkbox" hidden />
+          <label for="no-component-found-toggle" class="group-header">
+            <span class="caret">▸</span>
+            <span class="group-title">No component found</span>
+            <span class="group-count">1</span>
+          </label>
+          <div class="group-cards">
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Foundations">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Foundations</h2>
+      <div class="badges">
+        <label for="c-error-0-design-tokens-foundations-err" class="badge err as-toggle">API error</label>
+        <label for="c-error-0-design-tokens-foundations-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-error-0-design-tokens-foundations-stories" class="badge ok as-toggle">2 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./src/ui/foundations.stories.tsx">design-tokens-foundations · ./src/ui/foundations.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-0-design-tokens-foundations-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-0-design-tokens-foundations-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-0-design-tokens-foundations-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+src/ui/foundations.stories.tsx: (3:0)
+&gt; 3 | const meta = { title: &#39;Design tokens/Foundations&#39; } satisfies Meta
+    | ^
+
+./src/ui/foundations.stories.tsx:
+import type { Meta, StoryObj } from &#39;@storybook/react-vite&#39;
+
+const meta = { title: &#39;Design tokens/Foundations&#39; } satisfies Meta
+export default meta
+type Story = StoryObj&lt;typeof meta&gt;
+
+const PALETTE = [
+  { group: &#39;Primary&#39;, tokens: [&#39;primary&#39;, &#39;primary-hover&#39;, &#39;primary-active&#39;] },
+  { group: &#39;Secondary&#39;, tokens: [&#39;secondary&#39;, &#39;accent&#39;] },
+  { group: &#39;Neutral&#39;, tokens: [&#39;background&#39;, &#39;surface&#39;, &#39;muted&#39;, &#39;border&#39;, &#39;input-border&#39;, &#39;muted-foreground&#39;, &#39;foreground&#39;, &#39;heading&#39;] },
+  { group: &#39;Semantic&#39;, tokens: [&#39;success&#39;, &#39;success-soft&#39;, &#39;warning&#39;, &#39;warning-soft&#39;, &#39;error&#39;, &#39;error-soft&#39;] },
+]
+
+export const Colors: Story = {
+  render: () =&gt; (
+    &lt;div className=&quot;flex flex-col gap-6&quot;&gt;
+      {PALETTE.map(({ group, tokens }) =&gt; (
+        &lt;section key={group}&gt;
+          &lt;h3 className=&quot;mb-2&quot;&gt;{group}&lt;/h3&gt;
+          &lt;div className=&quot;flex flex-wrap gap-3&quot;&gt;
+            {tokens.map((token) =&gt; (
+              &lt;div key={token} className=&quot;w-32&quot;&gt;
+                &lt;div className=&quot;h-16 rounded-md border border-border&quot; style={{ background: `var(--color-${token})` }} /&gt;
+                &lt;p className=&quot;mt-1 text-xs&quot;&gt;{token}&lt;/p&gt;
+              &lt;/div&gt;
+            ))}
+          &lt;/div&gt;
+        &lt;/section&gt;
+      ))}
+    &lt;/div&gt;
+  ),
+}
+
+export const Typography: Story = {
+  render: () =&gt; (
+    &lt;div className=&quot;flex flex-col gap-4&quot;&gt;
+      &lt;h1&gt;H1 · Team map (30px, 600)&lt;/h1&gt;
+      &lt;h2&gt;H2 · Payments platform (20px, 600)&lt;/h2&gt;
+      &lt;h3&gt;H3 · Team roles (16px, 600)&lt;/h3&gt;
+      &lt;p className=&quot;text-sm&quot;&gt;Body · Main interface text, Instrument Sans 14px, 400&lt;/p&gt;
+      &lt;p className=&quot;text-xs text-muted-foreground&quot;&gt;Caption · Supporting text and labels, 12px&lt;/p&gt;
+    &lt;/div&gt;
+  ),
+}
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { Foundations } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Colors</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Colors = () =&gt; (
+  &lt;div className=&quot;flex flex-col gap-6&quot;&gt;
+    {PALETTE.map(({ group, tokens }) =&gt; (
+      &lt;section key={group}&gt;
+        &lt;h3 className=&quot;mb-2&quot;&gt;{group}&lt;/h3&gt;
+        &lt;div className=&quot;flex flex-wrap gap-3&quot;&gt;
+          {tokens.map((token) =&gt; (
+            &lt;div key={token} className=&quot;w-32&quot;&gt;
+              &lt;div className=&quot;h-16 rounded-md border border-border&quot; style={{ background: `var(--color-${token})` }} /&gt;
+              &lt;p className=&quot;mt-1 text-xs&quot;&gt;{token}&lt;/p&gt;
+            &lt;/div&gt;
+          ))}
+        &lt;/div&gt;
+      &lt;/section&gt;
+    ))}
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Typography</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Typography = () =&gt; (
+  &lt;div className=&quot;flex flex-col gap-4&quot;&gt;
+    &lt;h1&gt;H1 · Team map (30px, 600)&lt;/h1&gt;
+    &lt;h2&gt;H2 · Payments platform (20px, 600)&lt;/h2&gt;
+    &lt;h3&gt;H3 · Team roles (16px, 600)&lt;/h3&gt;
+    &lt;p className=&quot;text-sm&quot;&gt;Body · Main interface text, Instrument Sans 14px, 400&lt;/p&gt;
+    &lt;p className=&quot;text-xs text-muted-foreground&quot;&gt;Caption · Supporting text and labels, 12px&lt;/p&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article></div>
+        </section>
+      </div>
+    
+    
+  </div>
+</main>
+</body>
+</html>  

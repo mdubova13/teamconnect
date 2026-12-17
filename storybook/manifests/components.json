@@ -1,0 +1,489 @@
+{
+  "v": 0,
+  "components": {
+    "ui-kit-avatar": {
+      "id": "ui-kit-avatar",
+      "path": "./src/ui/avatar.stories.tsx",
+      "name": "Avatar",
+      "jsDocTags": {},
+      "reactDocgen": {
+        "description": "",
+        "methods": [],
+        "displayName": "Avatar",
+        "definedInFile": "src/ui/avatar.tsx",
+        "actualName": "Avatar",
+        "exportName": "Avatar",
+        "props": {
+          "name": {
+            "required": true,
+            "tsType": {
+              "name": "string"
+            },
+            "description": ""
+          },
+          "size": {
+            "required": false,
+            "tsType": {
+              "name": "union",
+              "raw": "keyof typeof SIZES",
+              "elements": [
+                {
+                  "name": "literal",
+                  "value": "sm"
+                },
+                {
+                  "name": "literal",
+                  "value": "md"
+                },
+                {
+                  "name": "literal",
+                  "value": "lg"
+                }
+              ]
+            },
+            "description": "",
+            "defaultValue": {
+              "value": "'md'",
+              "computed": false
+            }
+          },
+          "label": {
+            "required": false,
+            "tsType": {
+              "name": "string"
+            },
+            "description": ""
+          }
+        }
+      },
+      "stories": [
+        {
+          "id": "ui-kit-avatar--small",
+          "name": "Small",
+          "snippet": "const Small = () => <Avatar name=\"Olena Koval\" size=\"sm\" />;"
+        },
+        {
+          "id": "ui-kit-avatar--medium",
+          "name": "Medium",
+          "snippet": "const Medium = () => <Avatar name=\"Olena Koval\" />;"
+        },
+        {
+          "id": "ui-kit-avatar--large",
+          "name": "Large",
+          "snippet": "const Large = () => <Avatar name=\"Olena Koval\" size=\"lg\" />;"
+        }
+      ],
+      "import": "import { Avatar } from './avatar';"
+    },
+    "ui-kit-badge": {
+      "id": "ui-kit-badge",
+      "path": "./src/ui/badge.stories.tsx",
+      "name": "Badge",
+      "jsDocTags": {},
+      "reactDocgen": {
+        "description": "",
+        "methods": [],
+        "displayName": "Badge",
+        "definedInFile": "src/ui/badge.tsx",
+        "actualName": "Badge",
+        "exportName": "Badge",
+        "props": {
+          "tone": {
+            "required": false,
+            "tsType": {
+              "name": "union",
+              "raw": "keyof typeof TONES",
+              "elements": [
+                {
+                  "name": "literal",
+                  "value": "neutral"
+                },
+                {
+                  "name": "literal",
+                  "value": "success"
+                },
+                {
+                  "name": "literal",
+                  "value": "warning"
+                },
+                {
+                  "name": "literal",
+                  "value": "error"
+                },
+                {
+                  "name": "literal",
+                  "value": "brand"
+                }
+              ]
+            },
+            "description": "",
+            "defaultValue": {
+              "value": "'neutral'",
+              "computed": false
+            }
+          },
+          "children": {
+            "required": true,
+            "tsType": {
+              "name": "ReactNode"
+            },
+            "description": ""
+          }
+        }
+      },
+      "stories": [
+        {
+          "id": "ui-kit-badge--neutral",
+          "name": "Neutral",
+          "snippet": "const Neutral = () => <Badge>Pending</Badge>;"
+        },
+        {
+          "id": "ui-kit-badge--success",
+          "name": "Success",
+          "snippet": "const Success = () => <Badge tone=\"success\">Approved</Badge>;"
+        },
+        {
+          "id": "ui-kit-badge--warning",
+          "name": "Warning",
+          "snippet": "const Warning = () => <Badge tone=\"warning\">Pending</Badge>;"
+        },
+        {
+          "id": "ui-kit-badge--error",
+          "name": "Error",
+          "snippet": "const Error = () => <Badge tone=\"error\">Rejected</Badge>;"
+        },
+        {
+          "id": "ui-kit-badge--brand",
+          "name": "Brand",
+          "snippet": "const Brand = () => <Badge tone=\"brand\">Figma</Badge>;"
+        }
+      ],
+      "import": "import { Badge } from './badge';"
+    },
+    "ui-kit-button": {
+      "id": "ui-kit-button",
+      "path": "./src/ui/button.stories.tsx",
+      "name": "Button",
+      "jsDocTags": {},
+      "reactDocgen": {
+        "description": "",
+        "methods": [],
+        "displayName": "Button",
+        "definedInFile": "src/ui/button.tsx",
+        "actualName": "Button",
+        "exportName": "Button",
+        "props": {
+          "variant": {
+            "required": false,
+            "tsType": {
+              "name": "union",
+              "raw": "keyof typeof VARIANTS",
+              "elements": [
+                {
+                  "name": "literal",
+                  "value": "primary"
+                },
+                {
+                  "name": "literal",
+                  "value": "secondary"
+                },
+                {
+                  "name": "literal",
+                  "value": "outline"
+                },
+                {
+                  "name": "literal",
+                  "value": "ghost"
+                },
+                {
+                  "name": "literal",
+                  "value": "danger"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "size": {
+            "required": false,
+            "tsType": {
+              "name": "union",
+              "raw": "keyof typeof SIZES",
+              "elements": [
+                {
+                  "name": "literal",
+                  "value": "sm"
+                },
+                {
+                  "name": "literal",
+                  "value": "md"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        "composes": [
+          "ButtonHTMLAttributes"
+        ]
+      },
+      "stories": [
+        {
+          "id": "ui-kit-button--primary",
+          "name": "Primary",
+          "snippet": "const Primary = () => <Button>Assign person</Button>;"
+        },
+        {
+          "id": "ui-kit-button--secondary",
+          "name": "Secondary",
+          "snippet": "const Secondary = () => <Button variant=\"secondary\">Assign person</Button>;"
+        },
+        {
+          "id": "ui-kit-button--outline",
+          "name": "Outline",
+          "snippet": "const Outline = () => <Button variant=\"outline\">Assign person</Button>;"
+        },
+        {
+          "id": "ui-kit-button--ghost",
+          "name": "Ghost",
+          "snippet": "const Ghost = () => <Button variant=\"ghost\">Assign person</Button>;"
+        },
+        {
+          "id": "ui-kit-button--danger",
+          "name": "Danger",
+          "snippet": "const Danger = () => <Button variant=\"danger\">Reject</Button>;"
+        },
+        {
+          "id": "ui-kit-button--with-icon",
+          "name": "With Icon",
+          "snippet": "const WithIcon = () => <Button><><Plus size={16} /> Add role</></Button>;"
+        },
+        {
+          "id": "ui-kit-button--disabled",
+          "name": "Disabled",
+          "snippet": "const Disabled = () => <Button disabled>Assign person</Button>;"
+        },
+        {
+          "id": "ui-kit-button--all-states",
+          "name": "All States",
+          "snippet": "const AllStates = () => (\n  <table className=\"text-sm\">\n    <thead>\n      <tr className=\"text-left text-muted-foreground\">\n        <th className=\"p-2\">Variant</th><th className=\"p-2\">Default</th><th className=\"p-2\">Hover</th><th className=\"p-2\">Active</th><th className=\"p-2\">Disabled</th>\n      </tr>\n    </thead>\n    <tbody>\n      {(Object.keys(STATE_CLASSES) as (keyof typeof STATE_CLASSES)[]).map((variant) => (\n        <tr key={variant}>\n          <td className=\"p-2 font-medium\">{variant}</td>\n          <td className=\"p-2\"><Button variant={variant}>Button</Button></td>\n          <td className=\"p-2\"><Button variant={variant} className={STATE_CLASSES[variant].hover}>Button</Button></td>\n          <td className=\"p-2\"><Button variant={variant} className={STATE_CLASSES[variant].active}>Button</Button></td>\n          <td className=\"p-2\"><Button variant={variant} disabled>Button</Button></td>\n        </tr>\n      ))}\n    </tbody>\n  </table>\n);"
+        }
+      ],
+      "import": "import { Button } from './button';\nimport { Plus } from 'lucide-react';"
+    },
+    "ui-kit-card": {
+      "id": "ui-kit-card",
+      "path": "./src/ui/card.stories.tsx",
+      "name": "Card",
+      "jsDocTags": {},
+      "reactDocgen": {
+        "description": "",
+        "methods": [],
+        "displayName": "Card",
+        "definedInFile": "src/ui/card.tsx",
+        "actualName": "Card",
+        "exportName": "Card"
+      },
+      "stories": [
+        {
+          "id": "ui-kit-card--basic",
+          "name": "Basic",
+          "snippet": "const Basic = () => <Card className=\"max-w-sm\">Simple card content</Card>;"
+        },
+        {
+          "id": "ui-kit-card--team-card",
+          "name": "Team Card",
+          "snippet": "const TeamCard = () => (\n  <Card className=\"max-w-xs\">\n    <div className=\"flex items-start justify-between\">\n      <h3>Payments platform</h3>\n      <Badge tone=\"warning\">2 open roles</Badge>\n    </div>\n    <p className=\"mt-1 text-sm text-muted-foreground\">Product · 8 people</p>\n    <div className=\"mt-4 flex items-center gap-2 text-sm\"><Avatar name=\"Andrii Melnyk\" size=\"sm\" /> Andrii Melnyk, team lead</div>\n  </Card>\n);"
+        },
+        {
+          "id": "ui-kit-card--stat-card",
+          "name": "Stat Card",
+          "snippet": "const StatCard = () => (\n  <Card className=\"max-w-[200px]\">\n    <p className=\"text-sm text-muted-foreground\">Open roles</p>\n    <p className=\"mt-1 text-3xl font-semibold text-heading\">14</p>\n  </Card>\n);"
+        }
+      ],
+      "import": "import { Avatar } from './avatar';\nimport { Badge } from './badge';\nimport { Card } from './card';"
+    },
+    "design-tokens-foundations": {
+      "id": "design-tokens-foundations",
+      "path": "./src/ui/foundations.stories.tsx",
+      "name": "Foundations",
+      "jsDocTags": {},
+      "error": {
+        "name": "No component found",
+        "message": "We could not detect the component from your story file. Specify meta.component.\nsrc/ui/foundations.stories.tsx: (3:0)\n> 3 | const meta = { title: 'Design tokens/Foundations' } satisfies Meta\n    | ^\n\n./src/ui/foundations.stories.tsx:\nimport type { Meta, StoryObj } from '@storybook/react-vite'\n\nconst meta = { title: 'Design tokens/Foundations' } satisfies Meta\nexport default meta\ntype Story = StoryObj<typeof meta>\n\nconst PALETTE = [\n  { group: 'Primary', tokens: ['primary', 'primary-hover', 'primary-active'] },\n  { group: 'Secondary', tokens: ['secondary', 'accent'] },\n  { group: 'Neutral', tokens: ['background', 'surface', 'muted', 'border', 'input-border', 'muted-foreground', 'foreground', 'heading'] },\n  { group: 'Semantic', tokens: ['success', 'success-soft', 'warning', 'warning-soft', 'error', 'error-soft'] },\n]\n\nexport const Colors: Story = {\n  render: () => (\n    <div className=\"flex flex-col gap-6\">\n      {PALETTE.map(({ group, tokens }) => (\n        <section key={group}>\n          <h3 className=\"mb-2\">{group}</h3>\n          <div className=\"flex flex-wrap gap-3\">\n            {tokens.map((token) => (\n              <div key={token} className=\"w-32\">\n                <div className=\"h-16 rounded-md border border-border\" style={{ background: `var(--color-${token})` }} />\n                <p className=\"mt-1 text-xs\">{token}</p>\n              </div>\n            ))}\n          </div>\n        </section>\n      ))}\n    </div>\n  ),\n}\n\nexport const Typography: Story = {\n  render: () => (\n    <div className=\"flex flex-col gap-4\">\n      <h1>H1 · Team map (30px, 600)</h1>\n      <h2>H2 · Payments platform (20px, 600)</h2>\n      <h3>H3 · Team roles (16px, 600)</h3>\n      <p className=\"text-sm\">Body · Main interface text, Instrument Sans 14px, 400</p>\n      <p className=\"text-xs text-muted-foreground\">Caption · Supporting text and labels, 12px</p>\n    </div>\n  ),\n}\n"
+      },
+      "stories": [
+        {
+          "id": "design-tokens-foundations--colors",
+          "name": "Colors",
+          "snippet": "const Colors = () => (\n  <div className=\"flex flex-col gap-6\">\n    {PALETTE.map(({ group, tokens }) => (\n      <section key={group}>\n        <h3 className=\"mb-2\">{group}</h3>\n        <div className=\"flex flex-wrap gap-3\">\n          {tokens.map((token) => (\n            <div key={token} className=\"w-32\">\n              <div className=\"h-16 rounded-md border border-border\" style={{ background: `var(--color-${token})` }} />\n              <p className=\"mt-1 text-xs\">{token}</p>\n            </div>\n          ))}\n        </div>\n      </section>\n    ))}\n  </div>\n);"
+        },
+        {
+          "id": "design-tokens-foundations--typography",
+          "name": "Typography",
+          "snippet": "const Typography = () => (\n  <div className=\"flex flex-col gap-4\">\n    <h1>H1 · Team map (30px, 600)</h1>\n    <h2>H2 · Payments platform (20px, 600)</h2>\n    <h3>H3 · Team roles (16px, 600)</h3>\n    <p className=\"text-sm\">Body · Main interface text, Instrument Sans 14px, 400</p>\n    <p className=\"text-xs text-muted-foreground\">Caption · Supporting text and labels, 12px</p>\n  </div>\n);"
+        }
+      ]
+    },
+    "ui-kit-input": {
+      "id": "ui-kit-input",
+      "path": "./src/ui/input.stories.tsx",
+      "name": "Input",
+      "jsDocTags": {},
+      "reactDocgen": {
+        "description": "",
+        "methods": [],
+        "displayName": "Input",
+        "definedInFile": "src/ui/input.tsx",
+        "actualName": "Input",
+        "exportName": "Input",
+        "props": {
+          "label": {
+            "required": false,
+            "tsType": {
+              "name": "string"
+            },
+            "description": ""
+          },
+          "hint": {
+            "required": false,
+            "tsType": {
+              "name": "string"
+            },
+            "description": ""
+          },
+          "error": {
+            "required": false,
+            "tsType": {
+              "name": "string"
+            },
+            "description": ""
+          }
+        }
+      },
+      "stories": [
+        {
+          "id": "ui-kit-input--default",
+          "name": "Default",
+          "snippet": "const Default = () => <Input label=\"Start date\" placeholder=\"dd.mm.yyyy\" />;"
+        },
+        {
+          "id": "ui-kit-input--with-hint",
+          "name": "With Hint",
+          "snippet": "const WithHint = () => (\n  <Input\n    label=\"Start date\"\n    placeholder=\"dd.mm.yyyy\"\n    hint=\"The change appears on the map on this date\"\n  />\n);"
+        },
+        {
+          "id": "ui-kit-input--filled",
+          "name": "Filled",
+          "snippet": "const Filled = () => (\n  <Input\n    label=\"Start date\"\n    placeholder=\"dd.mm.yyyy\"\n    defaultValue=\"01.02.2027\"\n  />\n);"
+        },
+        {
+          "id": "ui-kit-input--error",
+          "name": "Error",
+          "snippet": "const Error = () => (\n  <Input\n    label=\"Start date\"\n    placeholder=\"dd.mm.yyyy\"\n    defaultValue=\"31.02.2027\"\n    error=\"This date does not exist\"\n  />\n);"
+        },
+        {
+          "id": "ui-kit-input--disabled",
+          "name": "Disabled",
+          "snippet": "const Disabled = () => (\n  <Input\n    label=\"Start date\"\n    placeholder=\"dd.mm.yyyy\"\n    disabled\n    defaultValue=\"Olena Koval\"\n  />\n);"
+        },
+        {
+          "id": "ui-kit-input--search",
+          "name": "Search",
+          "snippet": "const Search = () => (\n  <Input\n    label={undefined}\n    placeholder=\"Search people, teams, skills\"\n    type=\"search\"\n  />\n);"
+        }
+      ],
+      "import": "import { Input } from './input';"
+    },
+    "ui-kit-navigation": {
+      "id": "ui-kit-navigation",
+      "path": "./src/ui/navigation.stories.tsx",
+      "name": "Sidebar",
+      "jsDocTags": {},
+      "reactDocgen": {
+        "description": "",
+        "methods": [],
+        "displayName": "Sidebar",
+        "definedInFile": "src/ui/navigation.tsx",
+        "actualName": "Sidebar",
+        "exportName": "Sidebar"
+      },
+      "stories": [
+        {
+          "id": "ui-kit-navigation--desktop-sidebar",
+          "name": "Desktop Sidebar",
+          "snippet": "const DesktopSidebar = () => <div className=\"flex h-96\"><Sidebar /></div>;"
+        },
+        {
+          "id": "ui-kit-navigation--mobile-bottom-nav",
+          "name": "Mobile Bottom Nav",
+          "snippet": "const MobileBottomNav = () => <div className=\"relative h-40\"><BottomNav /></div>;"
+        }
+      ],
+      "import": "import { BottomNav, Sidebar } from './navigation';"
+    },
+    "ui-kit-select": {
+      "id": "ui-kit-select",
+      "path": "./src/ui/select.stories.tsx",
+      "name": "Select",
+      "jsDocTags": {},
+      "reactDocgen": {
+        "description": "",
+        "methods": [],
+        "displayName": "Select",
+        "definedInFile": "src/ui/input.tsx",
+        "actualName": "Select",
+        "exportName": "Select",
+        "props": {
+          "label": {
+            "required": false,
+            "tsType": {
+              "name": "string"
+            },
+            "description": ""
+          },
+          "hint": {
+            "required": false,
+            "tsType": {
+              "name": "string"
+            },
+            "description": ""
+          },
+          "error": {
+            "required": false,
+            "tsType": {
+              "name": "string"
+            },
+            "description": ""
+          }
+        }
+      },
+      "stories": [
+        {
+          "id": "ui-kit-select--default",
+          "name": "Default",
+          "snippet": "const Default = () => (\n  <Select label=\"Person\">\n    <>\n      <option value=\"\">Choose from the list</option>\n      <option value=\"p13\">Anna Kravets, Product Designer · 0% allocated</option>\n      <option value=\"p3\">Marta Boiko, Product Designer · 100% allocated</option>\n    </>\n  </Select>\n);"
+        },
+        {
+          "id": "ui-kit-select--with-hint",
+          "name": "With Hint",
+          "snippet": "const WithHint = () => (\n  <Select\n    label=\"Person\"\n    hint=\"Allocation shows how busy each person already is\"\n  >\n    <>\n      <option value=\"\">Choose from the list</option>\n      <option value=\"p13\">Anna Kravets, Product Designer · 0% allocated</option>\n      <option value=\"p3\">Marta Boiko, Product Designer · 100% allocated</option>\n    </>\n  </Select>\n);"
+        },
+        {
+          "id": "ui-kit-select--error",
+          "name": "Error",
+          "snippet": "const Error = () => (\n  <Select label=\"Person\" error=\"Choose a person\">\n    <>\n      <option value=\"\">Choose from the list</option>\n      <option value=\"p13\">Anna Kravets, Product Designer · 0% allocated</option>\n      <option value=\"p3\">Marta Boiko, Product Designer · 100% allocated</option>\n    </>\n  </Select>\n);"
+        },
+        {
+          "id": "ui-kit-select--disabled",
+          "name": "Disabled",
+          "snippet": "const Disabled = () => (\n  <Select label=\"Person\" disabled>\n    <>\n      <option value=\"\">Choose from the list</option>\n      <option value=\"p13\">Anna Kravets, Product Designer · 0% allocated</option>\n      <option value=\"p3\">Marta Boiko, Product Designer · 100% allocated</option>\n    </>\n  </Select>\n);"
+        }
+      ],
+      "import": "import { Select } from './input';"
+    }
+  },
+  "meta": {
+    "docgen": "react-docgen",
+    "durationMs": 388
+  }
+}
